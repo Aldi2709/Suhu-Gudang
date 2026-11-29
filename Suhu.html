@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem Pemantauan Suhu dan Kelembapan Ruang Penyimpanan Obat</title>
+<style>
+:root{--g:#087b50;--gd:#075b3c;--bg:#f2f7f4;--ink:#17372a;--muted:#64786d;--line:#d6e2da;--red:#b42318;--amber:#946200}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:8px;background:var(--g);color:white;padding:10px 13px;font-weight:700;cursor:pointer}button.alt{background:#e8f2ec;color:var(--gd);border:1px solid var(--line)}button.danger{background:#b42318}button:disabled{opacity:.5}
+header{background:var(--g);color:white;padding:15px 18px;display:flex;align-items:center;gap:12px}header img{width:45px;height:45px;object-fit:contain;background:white;border-radius:7px}header h1{font-size:17px;margin:0 0 4px}header p{font-size:12px;margin:0;opacity:.9}
+nav{display:flex;gap:6px;overflow:auto;padding:9px;background:var(--gd);position:sticky;top:0;z-index:4}nav button{white-space:nowrap;background:transparent;color:#eafff3;padding:9px 11px}nav button.active,nav button:hover{background:white;color:var(--gd)}
+main{max-width:1200px;margin:16px auto;padding:0 12px}.page{display:none}.page.active{display:block}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 2px 8px #183b2910}.card h2{font-size:17px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}.field label{display:block;font-weight:700;font-size:12px;margin:0 0 5px}.field input,.field select,.field textarea,input,select,textarea{max-width:100%}.field input,.field select,.field textarea{width:100%;border:1px solid #bdcec4;border-radius:7px;padding:9px;background:white;color:var(--ink)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row .field{flex:1;min-width:130px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{padding:13px;border:1px solid var(--line);border-radius:10px;background:#fbfdfb}.stat b{font-size:22px;display:block;margin-top:5px}.badge{display:inline-block;border-radius:30px;padding:4px 8px;font-size:11px;font-weight:bold;background:#e5f4ea;color:#17613f}.badge.bad{background:#fde8e7;color:var(--red)}.badge.warn{background:#fff3d5;color:var(--amber)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:8px}table{border-collapse:collapse;width:100%;min-width:760px;background:white;font-size:12px}th,td{border:1px solid var(--line);padding:7px;text-align:center}th{background:#eaf3ee}td input{width:75px;padding:6px;border:1px solid #cbd8d1;border-radius:5px;text-align:center}td .wide{width:115px}.identity th{background:white;border:0;padding:10px;font-size:13px}.identity .left{text-align:left}.identity .right{text-align:right}
+.login{max-width:390px;margin:8vh auto}.login h2{margin-top:0}.hidden{display:none!important}.photo{max-width:110px;max-height:90px;object-fit:cover;border-radius:6px}.sig{border:1px dashed #9eb3a5;border-radius:7px;touch-action:none;width:100%;height:110px;background:#fff}.roomcard{border:1px solid var(--line);padding:12px;border-radius:9px}.roomcard h3{margin:0 0 7px;font-size:15px}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#17372a;color:white;padding:10px 15px;border-radius:8px;z-index:10;display:none;max-width:90%}
+@media(max-width:600px){header h1{font-size:15px}main{margin:10px auto}.card{padding:11px}nav{top:0}}
+@media print{header,nav,.no-print,.actions,button{display:none!important}body{background:white}main{margin:0;padding:0}.page{display:none!important}.page.printing{display:block!important}.card{border:0;box-shadow:none;padding:0}.tablewrap{overflow:visible;border:0}table{min-width:0;width:100%;font-size:9px}th,td{padding:4px}td input{border:0;width:100%;font-size:9px;padding:0}.cell{width:100%;min-width:34px;border:0;background:transparent;text-align:center;padding:4px 1px}.paraf{text-align:left;min-width:90px}}
+</style></head>
+<body>
+<header><img id="brandLogo" class="hidden" alt="Logo"><div><h1 id="appTitle">Sistem Pemantauan Suhu dan Kelembapan</h1><p id="orgLine">Ruang Penyimpanan Obat</p></div></header>
+<div id="loginView" class="login card">
+<h2>Masuk Aplikasi</h2><p class="muted">Gunakan akun yang telah dibuat administrator.</p>
+<div class="field"><label>Username</label><input id="loginUser" autocomplete="username" value="admin"></div>
+<div class="field" style="margin-top:10px"><label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Masukkan password"></div>
+<div class="actions"><button id="loginBtn">Masuk</button></div>
+<p class="hint">Login awal: <b>admin</b> / <b>admin123</b>. Segera ubah password setelah masuk.</p>
+</div>
+<div id="appView" class="hidden">
+<nav id="nav"></nav>
+<main>
+<section id="dashboard" class="page active">
+<div class="card"><h2>Dashboard Pemantauan</h2><div class="stats" id="stats"></div></div>
+<div class="card"><h2>Status Terakhir Setiap Ruangan</h2><div id="latestRooms" class="grid"></div></div>
+</section>
+<section id="input" class="page">
+<div class="card"><h2>Input Pemantauan</h2>
+<div class="grid">
+<div class="field"><label>Gudang</label><select id="inWarehouse"></select></div>
+<div class="field"><label>Ruangan</label><select id="inRoom"></select></div>
+<div class="field"><label>Tanggal</label><input id="inDate" type="date"></div>
+<div class="field"><label>Waktu pengukuran</label><select id="inTime"><option value="08:00">Pagi — 08.00</option><option value="13:00">Siang — 13.00</option><option value="17:00">Sore — 17.00</option></select></div>
+<div class="field"><label>Suhu (°C)</label><input id="inTemp" type="number" step="0.1" placeholder="Contoh: 25.5"></div>
+<div class="field"><label>Kelembapan RH (%)</label><input id="inRh" type="number" step="0.1" placeholder="Contoh: 65"></div>
+<div class="field"><label>Nama petugas / paraf tertulis</label><input id="inSign" placeholder="Nama petugas"></div>
+<div class="field"><label>Foto bukti (opsional)</label><input id="inPhoto" type="file" accept="image/*" capture="environment"></div>
+</div>
+<div class="field" style="margin-top:10px"><label>Catatan (opsional)</label><textarea id="inNote" rows="2"></textarea></div>
+<label style="display:block;margin:12px 0 6px">Paraf gambar (opsional)</label><canvas id="signature" class="sig"></canvas><div class="actions"><button class="alt" id="clearSig">Hapus paraf</button><button id="saveRecord">Simpan Pengukuran</button></div>
+<p class="hint">Jika waktu dan ruangan sudah memiliki data, penyimpanan akan membuat catatan perubahan pada log aktivitas.</p>
+</div></section>
+
+<section class="page" id="monthly"><div class="card">
+<h2>Kartu Pemantauan Suhu Ruang Penyimpanan Obat</h2>
+<div class="grid no-print">
+<div><label>Gudang</label><select id="mWarehouse"></select></div>
+<div><label>Ruangan</label><select id="mRoom"></select></div>
+<div><label>Bulan</label><select id="mMonth"></select></div>
+<div><label>Tahun</label><input id="mYear" type="number" min="2000" max="2100"></div>
+</div>
+<div class="tablewrap" style="margin-top:12px"><table id="mTable">
+<thead>
+<tr><th rowspan="2">Tanggal</th><th colspan="2">Pagi (08.00)</th><th colspan="2">Siang (13.00)</th><th colspan="2">Sore (17.00)</th><th rowspan="2">Paraf Petugas</th></tr>
+<tr><th>T (°C)</th><th>RH (%)</th><th>T (°C)</th><th>RH (%)</th><th>T (°C)</th><th>RH (%)</th></tr>
+</thead><tbody id="mBody"></tbody></table></div>
+<div class="actions no-print" style="margin-top:12px"><button id="mSave">Simpan Tabel</button><button class="alt" id="mPrint">Cetak / Simpan PDF</button><button class="alt" id="mCsv">Unduh Excel (CSV)</button></div>
+</div></section>
+<section id="history" class="page"><div class="card"><h2>Riwayat Pemantauan</h2>
+<div class="row no-print"><div class="field"><label>Dari tanggal</label><input id="fFrom" type="date"></div><div class="field"><label>Sampai tanggal</label><input id="fTo" type="date"></div><div class="field"><label>Gudang</label><select id="fWarehouse"></select></div><div class="field"><label>Ruangan</label><select id="fRoom"></select></div><div class="field"><label>Petugas</label><input id="fUser" placeholder="Nama petugas"></div><button id="filterHistory">Cari</button></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Gudang / Ruangan</th><th>Suhu</th><th>RH</th><th>Petugas</th><th>Status</th><th class="no-print">Aksi</th></tr></thead><tbody id="historyBody"></tbody></table></div></div></section>
+<section id="calendar" class="page"><div class="card"><h2>Kalender Kelengkapan Pengukuran</h2><div class="row no-print"><div class="field"><label>Bulan</label><select id="calMonth"></select></div><div class="field"><label>Tahun</label><input id="calYear" type="number"></div><div class="field"><label>Ruangan</label><select id="calRoom"></select></div><button id="showCalendar">Tampilkan</button></div><div id="calendarBody" class="grid" style="margin-top:12px"></div><p class="hint">Hari ditandai lengkap jika terdapat tiga jadwal pengukuran untuk ruangan yang dipilih.</p></div></section>
+<section id="rooms" class="page"><div class="card"><h2>Kelola Gudang dan Ruangan</h2><div class="grid"><div class="field"><label>Tambah gudang</label><input id="newWh" placeholder="Nama gudang"></div><div class="field"><label>Alamat / keterangan (opsional)</label><input id="newWhDesc"></div></div><div class="actions"><button id="addWh">Tambah Gudang</button></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h3 style="font-size:15px">Tambah ruangan ke gudang</h3><div class="grid"><div class="field"><label>Gudang</label><select id="roomWh"></select></div><div class="field"><label>Nama ruangan</label><input id="newRoom" placeholder="Contoh: Ruang Obat"></div><div class="field"><label>Suhu minimum (°C)</label><input id="minTemp" type="number" step=".1" value="2"></div><div class="field"><label>Suhu maksimum (°C)</label><input id="maxTemp" type="number" step=".1" value="8"></div><div class="field"><label>RH minimum (%)</label><input id="minRh" type="number" step=".1" value="0"></div><div class="field"><label>RH maksimum (%)</label><input id="maxRh" type="number" step=".1" value="60"></div></div><div class="actions"><button id="addRoom">Tambah Ruangan</button></div></div><div class="card"><h2>Daftar Ruangan</h2><div id="roomList" class="grid"></div></div></section>
+<section id="users" class="page"><div class="card"><h2>Akun Petugas</h2><p class="hint">Maksimal 4 akun termasuk 1 admin. Buat username dan password untuk setiap petugas.</p><div class="grid"><div class="field"><label>Nama petugas</label><input id="newUserName"></div><div class="field"><label>Username</label><input id="newUsername"></div><div class="field"><label>Password</label><input id="newPassword" type="password"></div></div><div class="actions"><button id="addUser">Tambah Akun</button></div></div><div class="card"><h2>Daftar Akun</h2><div id="userList"></div></div></section>
+<section id="settings" class="page"><div class="card"><h2>Pengaturan Identitas</h2><div class="grid"><div class="field"><label>Nama instansi</label><input id="setOrg"></div><div class="field"><label>Judul aplikasi</label><input id="setTitle"></div><div class="field"><label>Alamat instansi</label><input id="setAddress"></div><div class="field"><label>Logo (opsional)</label><input id="setLogo" type="file" accept="image/*"></div></div><div class="actions"><button id="saveSettings">Simpan Pengaturan</button></div></div>
+<div class="card"><h2>Keamanan dan Data</h2><div class="grid"><div class="field"><label>Password baru admin</label><input id="adminPassNew" type="password"></div><div class="field"><label>Ulangi password baru</label><input id="adminPassConfirm" type="password"></div></div><div class="actions"><button id="changeAdminPass">Ubah Password Admin</button><button class="alt" id="backup">Unduh Backup JSON</button><label class="alt" style="padding:10px 13px;border-radius:8px;cursor:pointer">Pulihkan Backup<input id="restore" type="file" accept=".json,application/json" hidden></label></div></div>
+<div class="card"><h2>Aktivitas Pengguna</h2><div id="auditList"></div></div></section>
+</main></div>
+<div class="toast" id="toast"></div>
+<script>
+const DBKEY='sistem_pemantauan_obat_full_v1',months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10);
+let db;
+try{db=JSON.parse(localStorage.getItem(DBKEY)||'null')}catch(e){db=null}
+if(!db)db={settings:{org:'Instansi',title:'Sistem Pemantauan Suhu dan Kelembapan Ruang Penyimpanan Obat',address:'',logo:''},warehouses:[{id:'w1',name:'Gudang Utama',desc:''}],rooms:[],users:[{id:'u1',name:'Administrator',username:'admin',password:'admin123',role:'admin',active:true}],records:[],audit:[]};
+let current=null,sigDirty=false;
+function persist(){localStorage.setItem(DBKEY,JSON.stringify(db))}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function log(action,detail){db.audit.unshift({at:new Date().toLocaleString('id-ID'),user:current?.name||'Sistem',action,detail});db.audit=db.audit.slice(0,300);persist()}
+function admin(){return current&&current.role==='admin'}
+function escape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function options(el,items,first='Pilih...'){el.innerHTML='';el.add(new Option(first,''));items.forEach(x=>el.add(new Option(x.name,x.id)))}
+function roomsFor(w){return db.rooms.filter(r=>!w||r.warehouseId===w)}
+function applySettings(){ $('appTitle').textContent=db.settings.title;$('orgLine').textContent=[db.settings.org,db.settings.address].filter(Boolean).join(' · ');if(db.settings.logo){$('brandLogo').src=db.settings.logo;$('brandLogo').classList.remove('hidden')}else $('brandLogo').classList.add('hidden')}
+function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');buildNav();applySettings();refreshAll();$('inDate').value=today()}
+function buildNav(){let tabs=[['dashboard','Dashboard'],['input','Input Pemantauan'],['monthly','Kartu Bulanan'],['history','Riwayat'],['calendar','Kalender']];if(admin())tabs.push(['rooms','Gudang & Ruangan'],['users','Akun Petugas'],['settings','Pengaturan']);$('nav').innerHTML='';tabs.forEach(([id,label],i)=>{let b=document.createElement('button');b.textContent=label;b.dataset.page=id;b.onclick=()=>go(id);if(i===0)b.classList.add('active');$('nav').appendChild(b)})}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active','printing'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='dashboard')dashboard();if(id==='monthly')renderMonthly();if(id==='history')history();if(id==='rooms')roomList();if(id==='users')userList();if(id==='settings')settingsPage();if(id==='calendar')calendar()}
+
+function setupMonthly(){
+ if(!$('mMonth'))return;
+ $('mMonth').innerHTML='';
+ months.forEach((m,i)=>$('mMonth').add(new Option(m,String(i))));
+ options($('mWarehouse'),db.warehouses);
+ if(db.warehouses.length)$('mWarehouse').value=db.warehouses[0].id;
+ const d=new Date();$('mMonth').value=String(d.getMonth());$('mYear').value=d.getFullYear();
+ $('mWarehouse').onchange=()=>{options($('mRoom'),roomsFor($('mWarehouse').value));renderMonthly()};
+ $('mRoom').onchange=renderMonthly;
+ options($('mRoom'),roomsFor($('mWarehouse').value));
+ if(db.rooms.filter(r=>r.warehouseId===$('mWarehouse').value).length)$('mRoom').value=db.rooms.find(r=>r.warehouseId===$('mWarehouse').value).id;
+ $('mMonth').onchange=renderMonthly;$('mYear').onchange=renderMonthly;
+}
+function renderMonthly(){
+ if(!$('mBody'))return;
+ if(!$('mMonth').options.length)setupMonthly();
+ const mi=Number($('mMonth').value),yr=Number($('mYear').value),wid=$('mWarehouse').value,rid=$('mRoom').value;
+ const days=new Date(yr,mi+1,0).getDate();$('mBody').innerHTML='';
+ for(let day=1;day<=days;day++){
+  const date=yr+'-'+String(mi+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+  const rec=db.records.filter(r=>r.date===date&&r.warehouseId===wid&&(!rid||r.roomId===rid));
+  const get=t=>rec.find(r=>r.time===t),a=get('08:00'),b=get('13:00'),c=get('17:00');
+  const paraf=c?.petugas||b?.petugas||a?.petugas||'';
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${day}</td>${[['08:00','temp',a],['08:00','rh',a],['13:00','temp',b],['13:00','rh',b],['17:00','temp',c],['17:00','rh',c]].map(([t,f,r])=>`<td><input class="cell" data-date="${date}" data-time="${t}" data-field="${f}" value="${r?(r[f]??''):''}"></td>`).join('')}<td><input class="cell paraf" data-date="${date}" data-time="paraf" data-field="petugas" value="${escape(paraf)}"></td>`;
+  $('mBody').appendChild(tr);
+ }
+}
+function saveMonthly(){
+ const wid=$('mWarehouse').value,rid=$('mRoom').value;if(!wid||!rid)return alert('Pilih gudang dan ruangan terlebih dahulu.');
+ const vals={};document.querySelectorAll('#mBody input').forEach(el=>{let d=el.dataset.date,t=el.dataset.time,f=el.dataset.field;vals[d]=vals[d]||{};vals[d][t]=vals[d][t]||{};vals[d][t][f]=el.value.trim()});
+ Object.entries(vals).forEach(([date,ts])=>{
+  ['08:00','13:00','17:00'].forEach(t=>{let v=ts[t]||{},r=db.records.find(x=>x.date===date&&x.warehouseId===wid&&x.roomId===rid&&x.time===t);
+   if(!r&&(v.temp!==undefined||v.rh!==undefined)&&(v.temp!==''||v.rh!=='')){r={id:'r'+Date.now()+Math.random(),warehouseId:wid,roomId:rid,date,time:t,temp:v.temp===''?0:Number(v.temp),rh:v.rh===''?0:Number(v.rh),petugas:ts.paraf?.petugas||current.name,note:'',photo:'',signature:'',createdBy:current.name,updatedBy:current.name,updatedAt:new Date().toISOString(),versions:[]};db.records.push(r)}
+   else if(r){r.versions=r.versions||[];r.versions.push({...r,versions:undefined});if(v.temp!==undefined&&v.temp!=='')r.temp=Number(v.temp);if(v.rh!==undefined&&v.rh!=='')r.rh=Number(v.rh);if(ts.paraf?.petugas)r.petugas=ts.paraf.petugas;r.updatedBy=current.name;r.updatedAt=new Date().toISOString()}
+  });
+ });
+ log('Simpan kartu bulanan',months[Number($('mMonth').value)]+' '+$('mYear').value);persist();toast('Tabel bulanan disimpan.');
+}
+function monthlyCsv(){
+ saveMonthly();const rows=[['Tanggal','Pagi (08.00) T (°C)','Pagi (08.00) RH (%)','Siang (13.00) T (°C)','Siang (13.00) RH (%)','Sore (17.00) T (°C)','Sore (17.00) RH (%)','Paraf Petugas']];
+ const mi=Number($('mMonth').value),yr=Number($('mYear').value),wid=$('mWarehouse').value,rid=$('mRoom').value,days=new Date(yr,mi+1,0).getDate();
+ for(let d=1;d<=days;d++){let date=yr+'-'+String(mi+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),rs=db.records.filter(r=>r.date===date&&r.warehouseId===wid&&r.roomId===rid),g=t=>rs.find(r=>r.time===t),a=g('08:00'),b=g('13:00'),c=g('17:00');rows.push([d,a?.temp??'',a?.rh??'',b?.temp??'',b?.rh??'',c?.temp??'',c?.rh??'',c?.petugas||b?.petugas||a?.petugas||''])}
+ const csv=rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ download('Kartu_Pemantauan_'+months[mi]+'_'+yr+'.csv','\ufeff'+csv,'text/csv;charset=utf-8');
+}
+function printMonthly(){saveMonthly();document.querySelectorAll('.page').forEach(x=>x.classList.remove('printing'));$('monthly').classList.add('printing');window.print();setTimeout(()=>$('monthly').classList.remove('printing'),1000)}
+$('mSave').onclick=saveMonthly;$('mPrint').onclick=printMonthly;$('mCsv').onclick=monthlyCsv;
+$('loginBtn').onclick=()=>{let u=db.users.find(x=>x.username===$('loginUser').value.trim()&&x.password===$('loginPass').value&&x.active);if(!u)return alert('Username atau password salah, atau akun tidak aktif.');current=u;showApp();log('Login','Masuk aplikasi')};
+$('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+function refreshAll(){let wh=db.warehouses;options($('inWarehouse'),wh);options($('fWarehouse'),wh,'Semua gudang');options($('roomWh'),wh);options($('calRoom'),db.rooms,'Pilih ruangan');$('inWarehouse').onchange=()=>options($('inRoom'),roomsFor($('inWarehouse').value));options($('inRoom'),roomsFor($('inWarehouse').value));options($('fRoom'),db.rooms,'Semua ruangan');let d=new Date();months.forEach((m,i)=>{if(!$('calMonth').options.length)$('calMonth').add(new Option(m,i))});$('calMonth').value=d.getMonth();$('calYear').value=d.getFullYear();dashboard();history();roomList();userList();settingsPage();calendar();setupMonthly()}
+function dashboard(){let todayRecords=db.records.filter(r=>r.date===today());$('stats').innerHTML=[['Gudang',db.warehouses.length],['Ruangan',db.rooms.length],['Pengukuran hari ini',todayRecords.length],['Akun aktif',db.users.filter(u=>u.active).length]].map(([a,b])=>`<div class="stat">${a}<b>${b}</b></div>`).join('');$('latestRooms').innerHTML=db.rooms.map(room=>{let r=db.records.filter(x=>x.roomId===room.id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0],w=db.warehouses.find(x=>x.id===room.warehouseId);return `<div class="roomcard"><h3>${escape(room.name)}</h3><div class="muted">${escape(w?.name||'')}</div>${r?`<p>Suhu: <b>${r.temp} °C</b> · RH: <b>${r.rh}%</b></p><span class="badge ${status(r,room)==='Di luar batas'?'bad':''}">${status(r,room)}</span><p class="muted">${r.date} ${r.time} · ${escape(r.petugas)}</p>`:'<p class="muted">Belum ada pengukuran.</p>'}</div>`}).join('')||'<p class="muted">Belum ada ruangan. Admin dapat menambahkan melalui menu Gudang & Ruangan.</p>'}
+function status(r,room){return Number(r.temp)<room.minTemp||Number(r.temp)>room.maxTemp||Number(r.rh)<room.minRh||Number(r.rh)>room.maxRh?'Di luar batas':'Dalam batas'}
+function drawSignature(){let c=$('signature'),ctx=c.getContext('2d'),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=rect.width*dpr;c.height=110*dpr;ctx.scale(dpr,dpr);ctx.lineWidth=2;ctx.lineCap='round';let down=false;function pos(e){let b=c.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);let [x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y)};c.onpointermove=e=>{if(!down)return;let [x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();sigDirty=true};c.onpointerup=()=>down=false}
+drawSignature();$('clearSig').onclick=()=>{let c=$('signature');c.getContext('2d').clearRect(0,0,c.width,c.height);sigDirty=false};
+$('saveRecord').onclick=async()=>{let room=db.rooms.find(r=>r.id===$('inRoom').value);if(!room)return alert('Pilih ruangan terlebih dahulu.');let date=$('inDate').value,temp=$('inTemp').value,rh=$('inRh').value;if(!date||temp===''||rh==='')return alert('Tanggal, suhu, dan RH wajib diisi.');if(Number(rh)<0||Number(rh)>100)return alert('RH harus 0 sampai 100%.');let photo='';let file=$('inPhoto').files[0];if(file){if(file.size>900000)return alert('Ukuran foto maksimal 900 KB.');photo=await new Promise(res=>{let fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(file)})}
+let time=$('inTime').value,existing=db.records.find(r=>r.roomId===room.id&&r.date===date&&r.time===time),entry={id:existing?.id||('r'+Date.now()),warehouseId:room.warehouseId,roomId:room.id,date,time,temp:Number(temp),rh:Number(rh),petugas:$('inSign').value.trim()||current.name,note:$('inNote').value.trim(),photo:photo||existing?.photo||'',signature:sigDirty?$('signature').toDataURL():(existing?.signature||''),createdBy:existing?.createdBy||current.name,updatedBy:current.name,updatedAt:new Date().toISOString()};
+if(existing){existing.versions=existing.versions||[];existing.versions.push({...existing,versions:undefined});Object.assign(existing,entry);log('Edit pengukuran',`${date} ${time} · ${room.name}`)}else{entry.versions=[];db.records.push(entry);log('Input pengukuran',`${date} ${time} · ${room.name}`)}
+persist();$('inTemp').value='';$('inRh').value='';$('inNote').value='';$('inPhoto').value='';$('inSign').value='';$('clearSig').click();dashboard();toast('Pengukuran berhasil disimpan.')};
+function history(){if(!$('historyBody'))return;let list=[...db.records];let from=$('fFrom').value,to=$('fTo').value,wh=$('fWarehouse').value,room=$('fRoom').value,user=$('fUser').value.toLowerCase();list=list.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(!wh||r.warehouseId===wh)&&(!room||r.roomId===room)&&(!user||r.petugas.toLowerCase().includes(user))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));$('historyBody').innerHTML=list.map(r=>{let rm=db.rooms.find(x=>x.id===r.roomId),w=db.warehouses.find(x=>x.id===r.warehouseId);return `<tr><td>${r.date}</td><td>${r.time}</td><td>${escape(w?.name)} / ${escape(rm?.name)}</td><td>${r.temp}</td><td>${r.rh}</td><td>${escape(r.petugas)}</td><td><span class="badge ${rm&&status(r,rm)==='Di luar batas'?'bad':''}">${rm?status(r,rm):'-'}</span></td><td class="no-print"><button class="alt" onclick="editRecord('${r.id}')">Edit</button> <button class="alt" onclick="showRecord('${r.id}')">Detail</button></td></tr>`}).join('')||'<tr><td colspan="8">Belum ada data.</td></tr>'}
+$('filterHistory').onclick=history;
+window.editRecord=id=>{let r=db.records.find(x=>x.id===id);if(!r)return;go('input');$('inWarehouse').value=r.warehouseId;$('inWarehouse').dispatchEvent(new Event('change'));$('inRoom').value=r.roomId;$('inDate').value=r.date;$('inTime').value=r.time;$('inTemp').value=r.temp;$('inRh').value=r.rh;$('inSign').value=r.petugas;$('inNote').value=r.note||'';toast('Ubah data lalu tekan Simpan Pengukuran.')};
+window.showRecord=id=>{let r=db.records.find(x=>x.id===id);alert(`Tanggal: ${r.date} ${r.time}\\nSuhu: ${r.temp}°C\\nRH: ${r.rh}%\\nPetugas: ${r.petugas}\\nCatatan: ${r.note||'-'}\\nRiwayat revisi: ${(r.versions||[]).length}`)};
+function calendar(){if(!$('calendarBody'))return;let m=Number($('calMonth').value),y=Number($('calYear').value),roomId=$('calRoom').value,days=new Date(y,m+1,0).getDate();$('calendarBody').innerHTML=Array.from({length:days},(_,i)=>{let d=String(i+1).padStart(2,'0'),date=`${y}-${String(m+1).padStart(2,'0')}-${d}`,n=db.records.filter(r=>r.date===date&&(!roomId||r.roomId===roomId)).length,done=roomId?['08:00','13:00','17:00'].every(t=>db.records.some(r=>r.date===date&&r.roomId===roomId&&r.time===t)):n>=db.rooms.length*3;return `<div class="roomcard"><b>${i+1} ${months[m]}</b><p><span class="badge ${done?'':'warn'}">${done?'Lengkap':n+' pengukuran'}</span></p></div>`}).join('')}
+$('showCalendar').onclick=calendar;
+function roomList(){$('roomList').innerHTML=db.rooms.map(r=>{let w=db.warehouses.find(x=>x.id===r.warehouseId);return `<div class="roomcard"><h3>${escape(r.name)}</h3><div class="muted">${escape(w?.name||'')}</div><p>Suhu ${r.minTemp}–${r.maxTemp}°C · RH ${r.minRh}–${r.maxRh}%</p><button class="alt" onclick="changeRoom('${r.id}')">Ubah batas</button> <button class="danger" onclick="deactivateRoom('${r.id}')">Nonaktifkan</button></div>`}).join('')||'<p class="muted">Belum ada ruangan.</p>'}
+$('addWh').onclick=()=>{let name=$('newWh').value.trim();if(!name)return alert('Isi nama gudang.');if(db.warehouses.some(w=>w.name.toLowerCase()===name.toLowerCase()))return alert('Nama gudang sudah ada.');db.warehouses.push({id:'w'+Date.now(),name,desc:$('newWhDesc').value.trim()});persist();log('Tambah gudang',name);refreshAll();toast('Gudang ditambahkan.')};
+$('addRoom').onclick=()=>{let name=$('newRoom').value.trim(),wid=$('roomWh').value;if(!name||!wid)return alert('Pilih gudang dan isi nama ruangan.');let values=['minTemp','maxTemp','minRh','maxRh'].map(id=>Number($(id).value));if(values.some(v=>!Number.isFinite(v))||values[0]>values[1]||values[2]>values[3])return alert('Periksa batas suhu dan RH.');db.rooms.push({id:'rm'+Date.now(),warehouseId:wid,name,minTemp:values[0],maxTemp:values[1],minRh:values[2],maxRh:values[3],active:true});persist();log('Tambah ruangan',name);$('newRoom').value='';refreshAll();toast('Ruangan ditambahkan.')};
+window.changeRoom=id=>{let r=db.rooms.find(x=>x.id===id);let a=prompt('Suhu minimum',r.minTemp);if(a===null)return;let b=prompt('Suhu maksimum',r.maxTemp);if(b===null)return;let c=prompt('RH minimum',r.minRh);if(c===null)return;let d=prompt('RH maksimum',r.maxRh);if(d===null)return;if(Number(a)>Number(b)||Number(c)>Number(d))return alert('Batas tidak valid.');Object.assign(r,{minTemp:+a,maxTemp:+b,minRh:+c,maxRh:+d});persist();log('Ubah batas ruangan',r.name);roomList();dashboard()};
+window.deactivateRoom=id=>{if(!confirm('Nonaktifkan ruangan? Data lama tetap disimpan.'))return;let r=db.rooms.find(x=>x.id===id);r.active=false;persist();log('Nonaktifkan ruangan',r.name);roomList()};
+function userList(){$('userList').innerHTML=db.users.map(u=>`<div class="roomcard" style="margin-bottom:8px"><b>${escape(u.name)}</b> · ${escape(u.username)} · ${u.role}<p><span class="badge ${u.active?'':'bad'}">${u.active?'Aktif':'Nonaktif'}</span></p>${u.username!=='admin'?`<button class="alt" onclick="toggleUser('${u.id}')">${u.active?'Nonaktifkan':'Aktifkan'}</button> <button class="alt" onclick="resetUser('${u.id}')">Reset password</button>`:''}</div>`).join('')}
+$('addUser').onclick=()=>{let name=$('newUserName').value.trim(),username=$('newUsername').value.trim(),password=$('newPassword').value;if(db.users.length>=4)return alert('Maksimal 4 akun termasuk admin.');if(!name||!username||!password)return alert('Lengkapi nama, username, dan password.');if(db.users.some(u=>u.username===username))return alert('Username sudah dipakai.');db.users.push({id:'u'+Date.now(),name,username,password,role:'petugas',active:true});persist();log('Tambah akun',username);$('newUserName').value=$('newUsername').value=$('newPassword').value='';userList();toast('Akun dibuat.')};
+window.toggleUser=id=>{let u=db.users.find(x=>x.id===id);u.active=!u.active;persist();log('Ubah status akun',u.username);userList()};
+window.resetUser=id=>{let u=db.users.find(x=>x.id===id),p=prompt('Masukkan password baru untuk '+u.username);if(p){u.password=p;persist();log('Reset password',u.username);toast('Password diperbarui.')}};
+function settingsPage(){$('setOrg').value=db.settings.org;$('setTitle').value=db.settings.title;$('setAddress').value=db.settings.address}
+$('saveSettings').onclick=async()=>{db.settings.org=$('setOrg').value.trim();db.settings.title=$('setTitle').value.trim();db.settings.address=$('setAddress').value.trim();let f=$('setLogo').files[0];if(f){if(f.size>500000)return alert('Logo maksimal 500 KB.');db.settings.logo=await new Promise(res=>{let fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(f)})}persist();applySettings();log('Ubah pengaturan','Identitas instansi');toast('Pengaturan disimpan.')};
+$('changeAdminPass').onclick=()=>{let a=$('adminPassNew').value,b=$('adminPassConfirm').value;if(!a||a!==b)return alert('Password kosong atau tidak sama.');db.users.find(u=>u.username==='admin').password=a;persist();log('Ubah password admin','Password administrator diperbarui');$('adminPassNew').value=$('adminPassConfirm').value='';toast('Password admin diubah.')};
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('backup').onclick=()=>download('backup_pemantauan_'+today()+'.json',JSON.stringify(db,null,2),'application/json');
+$('restore').onchange=e=>{let f=e.target.files[0];if(!f)return;let fr=new FileReader();fr.onload=()=>{try{let x=JSON.parse(fr.result);if(!x.warehouses||!x.records||!x.users)throw Error();if(!confirm('Pulihkan backup? Data aplikasi saat ini akan diganti.'))return;db=x;persist();buildNav();refreshAll();applySettings();toast('Backup berhasil dipulihkan.')}catch(err){alert('File backup tidak valid.')}};fr.readAsText(f)};
+function auditList(){$('auditList').innerHTML=db.audit.slice(0,100).map(a=>`<div style="padding:7px;border-bottom:1px solid var(--line)"><b>${escape(a.action)}</b> — ${escape(a.detail)}<div class="muted">${escape(a.user)} · ${escape(a.at)}</div></div>`).join('')||'<p class="muted">Belum ada aktivitas.</p>'}
+const oldSettingsPage=settingsPage;settingsPage=function(){oldSettingsPage();auditList()};
+$('fWarehouse').onchange=()=>options($('fRoom'),db.rooms.filter(r=>!$('fWarehouse').value||r.warehouseId===$('fWarehouse').value),'Semua ruangan');
+const oldGo=go;go=function(id){oldGo(id);if(id==='settings')auditList()};
+function printCurrent(){let active=document.querySelector('.page.active');if(!active)return;active.classList.add('printing');window.print();setTimeout(()=>active.classList.remove('printing'),700)}
+window.addEventListener('beforeprint',()=>{let a=document.querySelector('.page.active');if(a)a.classList.add('printing')});
+window.addEventListener('afterprint',()=>document.querySelectorAll('.printing').forEach(x=>x.classList.remove('printing')));
+if('serviceWorker'in navigator && location.protocol.startsWith('http')){/* Offline shell can be added when hosted securely. */}
+</script></body></html>
